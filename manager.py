@@ -2,7 +2,7 @@ import os, csv
 from datetime import datetime
 from validator import RegistrationValidator
 
-REGISTRATION_FILE = "user_registrations.csv"
+REGISTRATION_FILE = os.getenv("REGISTRATION_FILE", "user_registrations.csv")
 REQUIRED_FIELDS = ['Name', 'Email', 'Date_of_Birth', 'Registration_Date']
 
 class RegistrationManager:
@@ -16,6 +16,7 @@ class RegistrationManager:
                 csv.writer(f).writerow(REQUIRED_FIELDS)
 
     def add_registration(self, name, email, dob):
+        name, email, dob = name.strip(), email.strip(), dob.strip()
         name_valid, name_msg = RegistrationValidator.validate_name(name)
         email_valid, email_msg = RegistrationValidator.validate_email(email)
         dob_valid, dob_msg = RegistrationValidator.validate_date_of_birth(dob)

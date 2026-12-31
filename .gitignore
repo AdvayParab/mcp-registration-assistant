@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+user_registrations.csv
+*.csv
+!.gitignore
+.streamlit/secrets.toml
