@@ -1,4 +1,4 @@
-"""""Tool to get all registrations."""
+"""Tool to get all registrations."""
 from mcp.types import TextContent
 from manager import RegistrationManager
 

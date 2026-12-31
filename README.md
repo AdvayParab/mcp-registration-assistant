@@ -1,183 +1,97 @@
-# 🔧 Registration Assistant
+# MCP Registration Assistant
 
-An AI-powered registration system built with **MCP (Model Context Protocol)** tools, **FastAPI**, and **Streamlit**. This application allows users to register new users and view existing registrations using natural language interactions with an AI assistant.
+A local, fictional-data portfolio prototype that demonstrates how an AI assistant turns natural-language requests into validated registration workflows. Built with Python, FastAPI, FastMCP, Streamlit, OpenAI function calling and CSV storage.
 
-## 🌟 Features
+## What it demonstrates
 
-- **Natural Language Interface**: Chat with an AI assistant to manage registrations
-- **User Registration**: Add new users with name, email, and date of birth
-- **Data Validation**: Comprehensive validation for all input fields
-- **View Registrations**: Display all registered users
-- **Duplicate Prevention**: Prevents registration with existing email addresses
-- **Real-time Chat Interface**: Interactive Streamlit-based UI
-- **RESTful API**: FastAPI backend with automatic documentation
+- Register a fictional user with a name, email and date of birth; reject invalid inputs and duplicate emails.
+- Retrieve existing registrations through a REST API or MCP tools.
+- Use the interactive Streamlit form without an API key, or enable natural-language chat with your own OpenAI key.
+- Keep validation and persistence reusable across REST and MCP entry points.
 
-## 🏗️ Architecture
-
-```
-┌─────────────────┐    ┌──────────────┐    ┌─────────────────┐
-│   Streamlit     │────│   FastAPI    │────│   MCP Tools     │
-│   Frontend      │    │   HTTP API   │    │   (Business     │
-│   (app.py)      │    │   (api.py)   │    │    Logic)       │
-└─────────────────┘    └──────────────┘    └─────────────────┘
-         │                       │                    │
-         │                       │                    │
-    ┌────▼────┐            ┌─────▼─────┐        ┌─────▼─────┐
-    │ OpenAI  │            │ Pydantic  │        │   CSV     │
-    │   API   │            │ Validation│        │ Storage   │
-    └─────────┘            └───────────┘        └───────────┘
+```mermaid
+flowchart LR
+    U[Streamlit demo or chat] --> A[FastAPI REST API]
+    U -. optional .-> L[OpenAI function calling]
+    L -. tool selection .-> U
+    C[MCP-compatible client] --> M[FastMCP server]
+    A --> B[RegistrationManager]
+    M --> B
+    B --> V[Input validation]
+    B --> D[Local CSV storage]
 ```
 
-## 📁 Project Structure
+The Streamlit app uses REST endpoints, not the MCP wire protocol. An MCP client can use the separate FastMCP server to access the same registration operations independently.
 
-```
-registration-assistant/
-├── README.md                  # Project documentation
-├── requirements.txt           # Python dependencies
-├── .env                      # Environment variables (create this)
-├── user_registrations.csv    # Data storage (auto-created)
-│
-├── app.py                    # Streamlit frontend application
-├── api.py                    # FastAPI HTTP endpoints
-├── main.py                   # FastMCP server (alternative)
-├── manager.py                # Registration business logic
-├── validator.py              # Input validation utilities
-│
-└── tools/                    # MCP Tools directory
-    ├── __init__.py
-    ├── add_registrations.py   # Add registration tool
-    └── get_all_registrations.py # Get all registrations tool
-```
+## Quick start
 
-## 🚀 Quick Start
+Requires Python 3.10–3.12. The keyless mode and API do not need external model credentials.
 
-### Prerequisites
-
-- Python 3.8+
-- OpenAI API key
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd registration-assistant
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Create environment file**
-   ```bash
-   # Create .env file
-   echo "OPENAI_API_KEY=your_openai_api_key_here" > .env
-   ```
-
-4. **Start the FastAPI server**
-   ```bash
-   # Option 1: Direct run
-   python api.py
-   
-   # Option 2: Using uvicorn (recommended)
-   uvicorn api:app --reload --host 127.0.0.1 --port 8000
-   ```
-
-5. **Start the Streamlit app** (in a new terminal)
-   ```bash
-   streamlit run app.py
-   ```
-
-6. **Access the applications**
-   - **Streamlit App**: http://localhost:8501
-   - **FastAPI Docs**: http://127.0.0.1:8000/docs
-   - **FastAPI API**: http://127.0.0.1:8000
-
-## 📋 Requirements
-
-Create a `requirements.txt` file with:
-
-```
-streamlit>=1.28.0
-fastapi>=0.104.0
-uvicorn>=0.24.0
-openai>=1.3.0
-httpx>=0.25.0
-python-dotenv>=1.0.0
-loguru>=0.7.0
-pydantic>=2.0.0
-mcp>=0.1.0
-fastmcp>=0.1.0
-```
-
-## 🎯 Usage
-
-### Using the Chat Interface
-
-1. **Register a new user**:
-   ```
-   "Register John Doe with email john@example.com, DOB 1990-01-15"
-   ```
-
-2. **View all registrations**:
-   ```
-   "Show all registrations"
-   "List all users"
-   "Display registered users"
-   ```
-
-3. **Natural language queries**:
-   ```
-   "Add a new user named Jane Smith with email jane@test.com born on 1985-06-20"
-   "I want to register someone"
-   "Can you show me who's registered?"
-   ```
-
-### Using the API Directly
-
-#### Add Registration
 ```bash
-curl -X POST "http://127.0.0.1:8000/add_registration" \
-     -H "Content-Type: application/json" \
-     -d '{
-       "name": "John Doe",
-       "email": "john@example.com",
-       "dob": "1990-01-15"
-     }'
+git clone https://github.com/AdvayParab/mcp-registration-assistant.git
+cd mcp-registration-assistant
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+python api.py
 ```
 
-#### Get All Registrations
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1` and use `Copy-Item .env.example .env`.
+
+In a second terminal, activate the same virtual environment and run:
+
 ```bash
-curl -X GET "http://127.0.0.1:8000/get_all_registrations"
+streamlit run app.py --server.address 127.0.0.1
 ```
 
-## 🔧 Configuration
+- UI: http://127.0.0.1:8501 (choose **Demo (no API key)**).
+- REST API docs: http://127.0.0.1:8000/docs.
+- Health: http://127.0.0.1:8000/health.
 
-### Environment Variables
+### 60-second keyless demo
 
-Create a `.env` file in the project root:
+1. Register `Demo User`, `demo@example.com`, `1990-01-15`. The UI should confirm success.
+2. Submit the same email again; the backend should reject the duplicate.
+3. Try an invalid email or a future date of birth; validation should reject the request.
+4. Select **List registrations** to confirm the saved fictional record.
 
-```env
-OPENAI_API_KEY=your_openai_api_key_here
+### Optional AI chat
+
+Set `OPENAI_API_KEY` in your local `.env` (never commit it). The default model is `gpt-4o-mini`; change `OPENAI_MODEL` if needed. Choose **AI chat** from the sidebar. Example: "Register Demo User with email demo@example.com, DOB 1990-01-15"; then "Show all registrations." Model usage may incur API charges.
+
+### REST API examples
+
+```bash
+curl -X POST http://127.0.0.1:8000/add_registration \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Demo User","email":"demo@example.com","dob":"1990-01-15"}'
+curl http://127.0.0.1:8000/get_all_registrations
 ```
 
-### Data Storage
+The API returns a structured JSON result. Success returns HTTP 201; invalid data returns 400; duplicate emails return 409; missing or non-string fields return 422.
 
-- **Format**: CSV file (`user_registrations.csv`)
-- **Location**: Project root directory
-- **Auto-creation**: File is created automatically on first registration
-- **Fields**: Name, Email, Date_of_Birth, Registration_Date
+### Native MCP endpoint
 
+Stop the REST server first (both entry points default to port 8000), then run `python main.py`. Connect an MCP client via streamable HTTP at `http://127.0.0.1:8000/mcp`. Tools: `add_registration(name, email, dob)` and `get_all_registration()`.
 
-## 🙏 Acknowledgments
+## Tests
 
-- **OpenAI** for the ChatGPT API
-- **Streamlit** for the excellent frontend framework
-- **FastAPI** for the high-performance API framework
-- **MCP Protocol** for the tool integration standards
+```bash
+python -m unittest discover -s tests -v
+```
 
+Tests use disposable synthetic registrations, not any existing CSV or OpenAI key.
 
+## Project structure
 
----
+- `app.py` – Streamlit keyless demo and optional model tool calling
+- `api.py` – FastAPI routes
+- `main.py` – Native FastMCP server
+- `manager.py`, `validator.py` – Shared persistence and validation logic
+- `tools/` – MCP tool handlers
+- `tests/` – Automated registration and API tests
 
+## Scope and data handling
+
+This is a local proof of concept, not a production identity system. Use fictional data only. There is no authentication or multi-user isolation; the CSV storage is not suitable for concurrent production writes. Bind the servers to localhost only. `user_registrations.csv` is created locally and ignored by Git; `REGISTRATION_FILE` can point to a different local file. Never submit real personal information or commit data/API keys.
